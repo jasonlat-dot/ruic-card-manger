@@ -1,0 +1,12 @@
+{
+  "name": "ruic-card",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "build:viewer": "esbuild viewer/app.js --bundle --format=esm --target=es2020 --outfile=viewer/app.bundle.js"
+  },
+  "engines": { "node": ">=20" },
+  "devDependencies": { "esbuild": "0.25.0", "three": "0.180.0" }
+}

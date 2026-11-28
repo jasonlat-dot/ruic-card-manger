@@ -1,0 +1,4 @@
+node_modules/
+*.log
+*.[bB][lL][eE][nN][dD]
+*.[bB][lL][eE][nN][dD][0-9]*

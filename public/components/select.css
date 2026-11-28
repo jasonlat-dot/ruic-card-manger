@@ -1,0 +1,29 @@
+/* Atelier Select — 依赖 tokens.css */
+.at-sel{position:relative;display:inline-block;min-width:160px;vertical-align:middle}
+.at-sel-native{position:absolute!important;opacity:0;pointer-events:none;width:1px;height:1px}
+.at-sel-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px 9px 14px;border:1px solid var(--border);
+  border-radius:var(--radius-ctl);background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.at-sel-btn:hover{border-color:#D8CFC4}
+.at-sel-btn:focus-visible,.at-sel.open .at-sel-btn{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px rgba(181,70,31,.14)}
+.at-sel-v{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.at-sel-v.ph{color:var(--text-3)}
+.at-sel-btn svg{flex:none;color:var(--text-3);transition:transform .15s}.at-sel.open .at-sel-btn svg{transform:rotate(180deg);color:var(--text)}
+.at-sel.sm .at-sel-btn{padding:5px 8px 5px 12px;font-size:13px}
+.at-sel.invalid .at-sel-btn{border-color:var(--err)}.at-sel.invalid .at-sel-btn:focus-visible{box-shadow:0 0 0 3px rgba(192,57,43,.14)}
+.at-sel.disabled .at-sel-btn{opacity:.5;cursor:not-allowed;background:var(--surface-muted)}
+/* 菜单(挂在 body 或所在 dialog 下,fixed 定位,避免被容器裁剪) */
+.at-sel-menu{position:fixed;left:0;top:0;z-index:1100;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px;
+  box-shadow:0 12px 32px rgba(23,24,29,.14);visibility:hidden;opacity:0;transform:translateY(-4px);transition:opacity .12s,transform .12s;font:14px/1.5 var(--font)}
+.at-sel-menu[data-p="top"]{transform:translateY(4px)}.at-sel-menu.show{visibility:visible;opacity:1;transform:none}
+.at-sel-list{overflow-y:auto;overscroll-behavior:contain}
+.at-sel-search{width:100%;box-sizing:border-box;margin:0 0 6px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font:inherit;background:#FBFAF8;outline:0}
+.at-sel-search:focus{border-color:var(--accent)}
+.at-grp{padding:8px 10px 4px;font-size:12px;color:var(--text-3);font-weight:600;letter-spacing:.04em}
+.at-opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--text)}
+.at-opt-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.at-opt-d{flex:none;font-size:12px;color:var(--text-3)}
+.at-opt svg{flex:none;width:16px;height:16px;color:var(--accent);visibility:hidden}
+.at-opt.act{background:var(--surface-muted)}
+.at-opt.sel{font-weight:600}.at-opt.sel svg{visibility:visible}
+.at-opt.dis{opacity:.4;cursor:not-allowed}
+.at-empty{padding:14px 10px;text-align:center;color:var(--text-3);font-size:13px}
+@media(prefers-reduced-motion:reduce){.at-sel-menu,.at-sel-btn svg{transition:none}}

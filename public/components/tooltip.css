@@ -1,0 +1,16 @@
+/* Atelier Tooltip — 依赖 tokens.css */
+.at-tip{position:fixed;left:0;top:0;z-index:1000;max-width:280px;padding:8px 12px;border-radius:var(--radius-ctl);
+  background:var(--ink);color:#fff;font:12.5px/1.5 var(--font);box-shadow:0 8px 24px rgba(23,24,29,.22);
+  pointer-events:none;visibility:hidden;opacity:0;transform:translateY(4px);transition:opacity .15s ease,transform .15s ease,visibility 0s .15s}
+.at-tip[data-p="bottom"]{transform:translateY(-4px)}
+.at-tip.show{visibility:visible;opacity:1;transform:none;transition-delay:0s}
+.at-tip b{display:block;font-weight:600;margin-bottom:2px}
+.at-tip b+span{color:#D9DBD6}
+.at-tip::after{content:"";position:absolute;left:var(--ax,50%);width:8px;height:8px;background:var(--ink);transform:translateX(-50%) rotate(45deg)}
+.at-tip[data-p="top"]::after{bottom:-4px}.at-tip[data-p="bottom"]::after{top:-4px}
+.at-tip[data-p="left"]::after,.at-tip[data-p="right"]::after{top:var(--ax);transform:translateY(-50%) rotate(45deg)}
+.at-tip[data-p="left"]::after{left:auto;right:-4px}.at-tip[data-p="right"]::after{left:-4px}
+/* 辅助样式:提示「这里有说明」 */
+.tip-hint{border-bottom:1px dashed var(--text-3);cursor:help}
+.tip-ico{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--border);color:var(--text-3);font-size:11px;cursor:help;margin-left:6px}
+@media(prefers-reduced-motion:reduce){.at-tip{transition:none}}

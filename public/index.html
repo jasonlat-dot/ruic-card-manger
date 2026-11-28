@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#181815">
+  <title>流光卡馆 · 3D 镭射卡片</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/components/select.css">
+  <link rel="stylesheet" href="/components/tooltip.css">
+  <link rel="stylesheet" href="/components/toast.css">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/components/select.js"></script>
+  <script defer src="/components/tooltip.js"></script>
+  <script defer src="/components/toast.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/" aria-label="流光卡馆首页"><i class="brand-mark" aria-hidden="true"></i>流光卡馆</a>
+      <div class="topbar-actions">
+        <button class="text-button support-button" id="support" type="button" aria-haspopup="dialog" aria-controls="community-dialog" hidden>打赏</button>
+        <button class="text-button" id="join-qq" type="button" aria-label="扫码加入 QQ 群" aria-haspopup="dialog" aria-controls="community-dialog" hidden><span class="wide-label">加入</span>QQ 群</button>
+        <a class="text-button" id="github-link" href="https://github.com/jasonlat-dot/ruic-card-manger" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库" data-tip="查看 GitHub 仓库">GitHub</a>
+        <button class="text-button" id="refresh" type="button" aria-label="刷新"><span aria-hidden="true">↻</span><span class="wide-label" aria-hidden="true">刷新</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap workspace">
+    <section class="library" aria-labelledby="library-title">
+      <div class="library-heading">
+        <div class="library-title"><h1 id="library-title">闪卡收藏</h1><span id="count" aria-live="polite"></span></div>
+        <button class="text-button browse-button" id="browse" type="button" aria-haspopup="dialog" aria-controls="catalog"><i aria-hidden="true"></i>全部卡片<span aria-hidden="true">↗</span></button>
+      </div>
+      <div id="cards" class="card-grid"></div>
+      <p id="empty" class="empty" role="status">正在读取卡库…</p>
+    </section>
+
+    <section class="preview" aria-label="互动预览">
+      <header class="preview-heading" hidden>
+        <div class="preview-title"><h2 id="preview-title" aria-live="polite"></h2><p id="preview-subtitle"></p></div>
+        <div class="preview-details"><span id="preview-category" class="card-tag"></span><p id="preview-meta"></p></div>
+      </header>
+      <div id="preview-frame"></div>
+      <p id="preview-empty" class="preview-empty">正在载入卡片…</p>
+    </section>
+  </main>
+
+  <dialog id="community-dialog" class="community-dialog" aria-labelledby="community-title">
+    <header class="catalog-heading">
+      <div><h2 id="community-title"></h2></div>
+      <button class="text-button catalog-close" id="close-community" type="button" aria-label="关闭二维码" autofocus>×</button>
+    </header>
+    <div class="community-content">
+      <p id="community-instructions"></p>
+      <div id="community-codes" class="community-codes"></div>
+    </div>
+  </dialog>
+
+  <dialog id="catalog" class="catalog" aria-labelledby="catalog-title">
+    <div class="catalog-layout">
+      <header class="catalog-heading">
+        <div><h2 id="catalog-title">全部卡片</h2><span id="catalog-count" aria-live="polite"></span></div>
+        <button class="text-button catalog-close" id="close-catalog" type="button" aria-label="关闭卡片库" autofocus>×</button>
+      </header>
+      <div class="catalog-tools">
+        <div class="category-filters" role="group" aria-label="卡片分类">
+          <button id="category-trigger" class="at-sel-btn category-trigger" type="button" popovertarget="category-menu" aria-controls="category-menu" aria-expanded="false">
+            <span>全部分类</span><i aria-hidden="true"></i>
+          </button>
+          <div id="selected-categories" class="selected-categories" role="group" aria-label="已选分类" hidden></div>
+          <div id="category-menu" class="category-menu" popover="auto" role="group" aria-label="选择卡片分类">
+            <div class="search category-search" hidden><i aria-hidden="true"></i><input id="category-query" type="search" name="ruic-category-query" placeholder="查找分类" aria-label="查找分类" autocomplete="off" spellcheck="false"></div>
+            <div id="category-options" class="category-options"></div>
+            <p id="category-empty" class="category-empty" hidden></p>
+          </div>
+        </div>
+        <div class="filters" role="group" aria-label="搜索与排序">
+          <div class="search">
+            <i aria-hidden="true"></i><input id="catalog-query" name="ruic-card-catalog-query" type="search" placeholder="输入关键词" aria-label="搜索卡片" aria-describedby="catalog-search-help" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-autocomplete="none">
+            <button id="clear-search" type="button" aria-label="清空搜索" hidden>×</button>
+          </div>
+          <select id="sort" data-at-select aria-label="卡片排序">
+            <option value="edition">按编号排序</option>
+            <option value="name">按卡名排序</option>
+          </select>
+          <p id="catalog-search-help" class="search-help">支持按卡名、副标题、分类、编号和材质搜索</p>
+        </div>
+      </div>
+      <div class="catalog-scroll" id="catalog-scroll">
+        <div id="catalog-cards" class="catalog-grid"></div>
+        <p id="catalog-empty" class="empty" role="status" hidden>没有找到匹配的卡片。</p>
+      </div>
+    </div>
+  </dialog>
+
+  <template id="card-template">
+    <button type="button" class="card" aria-pressed="false">
+      <span class="card-art art" aria-hidden="true"></span>
+      <span class="card-caption"><strong></strong><span class="card-tag"></span><small></small></span>
+    </button>
+  </template>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "title": "心月狐",
+  "subtitle": "Xinyuehu",
+  "technique": "银箔镭射",
+  "edition": "No. 001",
+  "collection": "Xinyuehu",
+  "description": "白金宫殿里的红瞳与银发，随视角映出一层冷色虹光。",
+  "assets": {
+    "subject": "./assets/subject.png",
+    "background": "./assets/background.png",
+    "text": "./assets/text.png",
+    "lineart": "./assets/lineart.png",
+    "effects": "./assets/effects.png",
+    "back": "./assets/back.png",
+    "model": "./assets/card.glb"
+  },
+  "appearance": {
+    "finish": "silver",
+    "background": "#f4f3ef"
+  },
+  "parameters": {
+    "subjectScale": 1,
+    "subjectDepth": 0.29,
+    "backgroundDepth": -0.16,
+    "effectsScale": 1,
+    "effectsDepth": 0.43,
+    "foil": 0.83
+  },
+  "safeArea": {
+    "scale": 1,
+    "offset": [
+      0,
+      0
+    ]
+  }
+}
