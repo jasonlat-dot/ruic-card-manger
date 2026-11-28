@@ -15,7 +15,7 @@ const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
-  '.avif': 'image/avif', '.glb': 'model/gltf-binary',
+  '.avif': 'image/avif', '.glb': 'model/gltf-binary', '.ico': 'image/vnd.microsoft.icon',
 };
 
 function sendJson(res, status, data) {
@@ -82,10 +82,6 @@ const server = createServer(async (req, res) => {
     if (viewerFiles.has(viewerFile) && viewerFile !== 'index.html') return await sendFile(req, res, path.join(root, 'viewer', viewerFile));
     const component = pathname.match(/^\/components\/([^/]+)$/)?.[1];
     if (componentFiles.has(component)) return await sendFile(req, res, path.join(root, 'public', 'components', component));
-    if (pathname === '/favicon.ico') {
-      res.writeHead(204);
-      return res.end();
-    }
     throw new HttpError(404, '页面不存在。');
   } catch (error) {
     if (res.headersSent) return;

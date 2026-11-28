@@ -1,0 +1,36 @@
+{
+  "title": "心月狐 · 雪庭煮茶",
+  "subtitle": "Xinyuehu · Winter Tea",
+  "technique": "银箔镭射",
+  "edition": "No. 002",
+  "collection": "心月狐",
+  "description": "雪落窗外，茶气浮在袖口。转动卡面，冷银光沿发丝和窗棂掠过。",
+  "assets": {
+    "subject": "./assets/subject.png",
+    "background": "./assets/background.png",
+    "text": "./assets/text.png",
+    "lineart": "./assets/lineart.png",
+    "effects": "./assets/effects.png",
+    "back": "./assets/back.png",
+    "model": "./assets/card.glb"
+  },
+  "appearance": {
+    "finish": "silver",
+    "background": "#eeedf0"
+  },
+  "parameters": {
+    "subjectScale": 1,
+    "subjectDepth": 0.31,
+    "backgroundDepth": -0.19,
+    "effectsScale": 1,
+    "effectsDepth": 0.48,
+    "foil": 0.73
+  },
+  "safeArea": {
+    "scale": 1,
+    "offset": [
+      0,
+      0
+    ]
+  }
+}

@@ -11,7 +11,7 @@ const imageExtensions = ['.png', '.jpg', '.jpeg', '.webp', '.avif'];
 const communityImages = new Map([['wechat', '微信收款'], ['alipay', '支付宝收款'], ['support', '收款码'], ['qq', 'QQ 群']]);
 const sortOrder = new Intl.Collator('zh-CN', { numeric: true });
 const viewerFiles = new Set(['index.html', 'app.bundle.js', 'style.css']);
-const pageFiles = new Set(['index.html', 'app.js', 'style.css']);
+const pageFiles = new Set(['index.html', 'app.js', 'style.css', 'favicon.ico']);
 const componentFiles = new Set(['select.css', 'select.js', 'tooltip.css', 'tooltip.js', 'toast.css', 'toast.js']);
 
 class HttpError extends Error {
@@ -83,7 +83,6 @@ function routeId(category, name) {
 
 async function readCard(id) {
   const segments = id.split('/');
-  const category = segments.length === 2 ? segments[0] : '';
   const directory = await realpath(path.join(storage, ...segments));
   if (!inside(await realpath(storage), directory)) throw new HttpError(404, '找不到这张卡片。');
   const configFile = await localFile(directory, 'web/card-config.json') ?? await localFile(directory, 'card-config.json');
@@ -114,6 +113,7 @@ async function readCard(id) {
 
   const text = (key) => typeof config[key] === 'string' ? config[key].trim() : '';
   const title = text('title') || segments.at(-1);
+  const category = segments.length === 2 ? segments[0] : text('category');
   const key = routeKey(id);
   const media = Object.fromEntries(Object.entries(assets).map(([role, file]) => [role, `/media/${key}/${role}${path.extname(file).toLowerCase()}`]));
   const meta = {

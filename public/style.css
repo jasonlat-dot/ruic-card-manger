@@ -122,6 +122,10 @@ button:disabled { cursor: wait; opacity: .55; }
 .card-caption .card-tag { flex: 0 1 auto; max-width: 39%; }
 .card[aria-pressed="true"] .card-caption strong { color: #ffe0a8; }
 .card[aria-pressed="true"] .card-tag { border-color: #9a794c; background: #46371f; color: #f6d69f; }
+.card-grid .card-caption { gap: 6px; }
+.card-grid .card-caption strong { max-width: none; font-size: 14px; }
+.card-grid .card-caption .card-tag { flex-shrink: 0; border-color: #46586a; background: #283541; color: #bad3ec; }
+.card-grid .card[aria-pressed="true"] .card-tag { border-color: #687f95; background: #334757; color: #d4e8fa; }
 .empty { border: 1px dashed var(--edge); margin: 0; padding: 29px 19px; border-radius: 10px; color: var(--muted); font-size: 14px; }
 body:has(.catalog[open], .community-dialog[open]) { overflow: hidden; }
 .catalog { width: min(1560px, calc(100% - 64px)); height: min(840px, calc(100dvh - clamp(36px, 9dvh, 96px))); max-width: none; border: 1px solid #51473a; border-radius: 16px; color: var(--text); background: #1e1d19; padding: 0; box-shadow: 0 25px 85px #0c0907b0; overflow: hidden; }
@@ -160,8 +164,6 @@ body:has(.catalog[open], .community-dialog[open]) { overflow: hidden; }
   .card-grid, .card-grid:has(> .card:nth-child(2)) { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: clamp(169px, 49vw, 228px); justify-content: start; overflow: auto hidden; padding: 4px; margin: -4px; scrollbar-color: #6c5b44 transparent; }
   .card-grid .card { grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 7px; padding: 6px; }
   .card-grid .card-caption { padding: 0; gap: 5px; }
-  .card-grid .card-caption strong { font-size: 14px; }
-  .card-grid .card-caption small { font-size: 10px; }
   .card-grid .card-tag { font-size: 10px; padding-inline: 5px; }
   .preview-heading { padding: 12px 13px; gap: 6px 12px; }
 }

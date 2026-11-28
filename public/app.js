@@ -1,6 +1,5 @@
 const $ = (selector) => document.querySelector(selector);
 const nameOrder = new Intl.Collator('zh-CN', { numeric: true });
-const quickLimit = 10;
 const catalog = $('#catalog');
 const search = $('#catalog-query');
 const categoryTrigger = $('#category-trigger');
@@ -157,6 +156,7 @@ function renderCategories() {
 
 function renderCards(target, visible) {
   const fragment = document.createDocumentFragment();
+  const inCatalog = target === 'catalog-cards';
   for (const card of visible) {
     const element = $('#card-template').content.cloneNode(true);
     const button = element.querySelector('.card');
@@ -166,8 +166,12 @@ function renderCards(target, visible) {
     button.querySelector('strong').textContent = card.title;
     button.querySelector('.card-tag').textContent = category;
     const meta = button.querySelector('small');
-    meta.textContent = [card.edition, card.technique].filter(Boolean).join(' · ');
-    meta.hidden = !meta.textContent;
+    if (inCatalog) {
+      meta.textContent = [card.edition, card.technique].filter(Boolean).join(' · ');
+      meta.hidden = !meta.textContent;
+    } else {
+      meta.remove();
+    }
     button.dataset.tipKind = 'card';
     button.dataset.tipTitle = card.title;
     button.dataset.tipPlacement = 'side';
@@ -181,12 +185,12 @@ function renderCards(target, visible) {
     appendArt(button.querySelector('.card-art'), card);
     button.addEventListener('click', () => {
       selectCard(card, { share: true });
-      if (target === 'catalog-cards') {
-        renderQuickCards();
+      for (const option of $('#cards').children) {
+        option.setAttribute('aria-pressed', String(option.dataset.card === selectedId));
+      }
+      if (inCatalog) {
         catalog.close();
         if (matchMedia('(max-width: 900px)').matches) $('.preview').scrollIntoView({ block: 'start' });
-      } else {
-        for (const option of $('#cards').children) option.setAttribute('aria-pressed', String(option === button));
       }
     });
     fragment.append(element);
@@ -195,17 +199,11 @@ function renderCards(target, visible) {
 }
 
 function renderQuickCards() {
-  const visible = cards.slice(0, quickLimit);
-  if (selectedId && !visible.some((card) => card.id === selectedId)) {
-    const selected = cards.find((card) => card.id === selectedId);
-    if (selected) visible.unshift(selected);
-    if (visible.length > quickLimit) visible.pop();
-  }
-  renderCards('cards', visible);
-  $('#count').textContent = cards.length > quickLimit ? `${visible.length} / ${cards.length} 张` : `${cards.length} 张`;
+  renderCards('cards', cards);
+  $('#count').textContent = `${cards.length} 张`;
   const empty = $('#empty');
-  empty.hidden = visible.length > 0;
-  if (!visible.length) empty.textContent = '暂无卡片。';
+  empty.hidden = cards.length > 0;
+  if (!cards.length) empty.textContent = '暂无卡片。';
 }
 
 function renderCatalog() {
