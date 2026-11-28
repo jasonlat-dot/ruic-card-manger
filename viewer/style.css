@@ -174,9 +174,11 @@ button svg {
   cursor: grab;
   touch-action: pan-y;
 }
+.stage.free-rotation {
+  touch-action: none;
+}
 .stage.dragging {
   cursor: grabbing;
-  touch-action: none;
 }
 .stage canvas {
   width: 100%;
@@ -189,6 +191,7 @@ button svg {
 .fallback3d {
   position: absolute;
   inset: 0;
+  pointer-events: none;
   perspective: 1000px;
   display: flex;
   align-items: center;
@@ -478,6 +481,12 @@ button svg {
   margin: 12px 0 0;
   line-height: 1.5;
 }
+.orientation-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .face-picker {
   display: flex;
   align-items: center;
@@ -498,6 +507,40 @@ button svg {
   color: var(--ink);
   box-shadow: 0 2px 5px #21251c08;
 }
+.rotation-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ctl);
+  background: var(--control);
+  color: var(--muted);
+  white-space: nowrap;
+  font-size: 12px;
+}
+.rotation-track {
+  display: flex;
+  align-items: center;
+  width: 26px;
+  height: 15px;
+  padding: 2px;
+  border: 1px solid currentColor;
+  border-radius: 20px;
+}
+.rotation-track::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.rotation-toggle[aria-checked="true"] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.rotation-toggle[aria-checked="true"] .rotation-track { justify-content: flex-end; }
 /* Right column of the artwork bar: the depth-panel switch sits directly beside the
    finish control, so both read as one cluster. */
 .finish-cluster {
@@ -913,10 +956,18 @@ dialog dd {
 [data-embed] .face-picker button { min-width: 55px; height: 34px; border-radius: 6px; font-size: 12px; }
 [data-embed] .face-picker button[aria-pressed="true"] { background: #483b2b; color: var(--accent); border-color: #736045; }
 [data-embed] .finish-cluster { grid-column: auto; justify-content: end; flex-wrap: nowrap; gap: 14px; }
-[data-embed] .finish-control { width: min(100%, 216px); flex: 0 1 216px; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+[data-embed] .finish-control {
+  width: min(100%, 420px);
+  min-width: 0;
+  flex: 0 1 420px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(10px, 2vw, 24px);
+}
 [data-embed] .finish-heading { gap: 7px; }
-[data-embed] .finish-heading > span:first-child { white-space: nowrap; }
+[data-embed] .finish-heading > span:first-child { margin-right: 0; white-space: nowrap; }
 [data-embed] .finish-heading > span:last-child { display: none; }
+[data-embed] .foil-row { gap: 8px; }
 [data-embed] .swatches { gap: 7px; }
 [data-embed] .swatch[aria-pressed="true"]::after { border-color: var(--accent); }
 [data-embed] input[type="range"] { height: 18px; background: none; border-radius: 6px; }
@@ -940,6 +991,8 @@ dialog dd {
 @media (max-width: 600px) {
   [data-embed] .gallery { height: clamp(218px, 63vw, 376px); }
   [data-embed] [data-card-shape="portrait"] .gallery { height: clamp(320px, 104vw, 470px); }
+}
+@media (max-width: 680px) {
   [data-embed] .artwork-bar { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 10px 12px 12px; }
   [data-embed] .header-actions { grid-column: 2; grid-row: 1; }
   [data-embed] .icon-button { width: 40px; height: 40px; }
@@ -950,7 +1003,19 @@ dialog dd {
   [data-embed] .parameter-panel { padding-inline: 12px; column-gap: 12px; }
   [data-embed] .range-row input { height: 24px; }
 }
-@media (max-width: 330px) {
-  [data-embed] .finish-heading > span:first-child { display: none; }
-  [data-embed] .finish-heading { justify-content: end; }
+@media (max-width: 360px) {
+  [data-embed] .orientation-controls { gap: 5px; }
+  [data-embed] .face-picker button { min-width: 41px; }
+  [data-embed] .rotation-label { display: none; }
+  [data-embed] .rotation-toggle { padding-inline: 5px; }
 }
+@media (max-width: 330px) {
+  [data-embed] .swatch { width: 19px; height: 19px; }
+  [data-embed] .swatches, [data-embed] .foil-row { gap: 5px; }
+}
+@media (max-width: 280px) {
+  [data-embed] .finish-heading > span:first-child { display: none; }
+}
+[data-embed][data-fit-viewer] main { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; height: 100dvh; }
+[data-embed][data-fit-viewer] .gallery,
+[data-embed][data-fit-viewer] [data-card-shape="portrait"] .gallery { height: auto; }

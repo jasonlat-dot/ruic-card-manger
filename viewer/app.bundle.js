@@ -31092,6 +31092,15 @@ var scene = new Scene();
 var camera = new OrthographicCamera(-6, 6, 6, -6, 0.1, 100);
 camera.position.set(0, 0, 20);
 var inverse = new Matrix4();
+var idleAngles = new Euler();
+var studyPose = new Quaternion().setFromEuler(new Euler(-0.035, -0.15, 0));
+var targetPose = studyPose.clone();
+var turnAxis = new Vector3();
+var turnDelta = new Quaternion();
+var backPose = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI);
+var limitedAngles = new Euler();
+var relativePose = new Quaternion();
+var rotationPreference = "ruic:free-rotation";
 var reliefLayers = { subject: [], effects: [], text: [] };
 var cardSize = new Vector3(6.3, 9.45, 0);
 var renderer;
@@ -31099,16 +31108,14 @@ var root;
 var uniforms;
 var config;
 var shadow;
+var stageAspect = 1;
 var lastTime = 0;
 var elapsed = 0;
 var auto = false;
 var flipped = false;
-var dragging = false;
+var freeRotation = false;
 var finish = "pearl";
 var zoom = 1;
-var targetX = -0.035;
-var targetY = -0.15;
-var lastPointer = { x: 0, y: 0 };
 var settings = [
   ["foil", "uFoil"],
   ["scale", "uScale"],
@@ -31480,10 +31487,8 @@ async function init() {
     responsiveSettings();
     window.addEventListener("resize", responsiveSettings);
   }
-  setupControls();
-  document.querySelectorAll("button[disabled],input[disabled]").forEach((el) => el.disabled = false);
-  if (embedded) $("fx-depth").disabled = !config.assets.effects;
-  new ResizeObserver(resize).observe(stage);
+  root.quaternion.copy(targetPose);
+  root.updateMatrixWorld(true);
   resize();
   renderer.compile(scene, camera);
   renderer.render(scene, camera);
@@ -31497,7 +31502,11 @@ async function init() {
     return;
   }
   $("loading").remove();
-  root.rotation.set(targetX, targetY, 0);
+  setupControls();
+  setupRotation(root.quaternion, reset);
+  document.querySelectorAll("button[disabled],input[disabled]").forEach((el) => el.disabled = false);
+  if (embedded) $("fx-depth").disabled = !config.assets.effects;
+  new ResizeObserver(resize).observe(stage);
   window.__holo = {
     ready: true,
     config,
@@ -31559,8 +31568,10 @@ function fallback3D(error) {
   wrap.append(flipper);
   stage.append(wrap);
   $("loading").remove();
-  let tx = -0.03, ty = -0.06, curX = 0, curY = 0, curFlip = 0, flipTarget = 0;
-  let lastMove = 0, sway = !media.matches;
+  const orientation = studyPose.clone();
+  const cssOrientation = new Quaternion();
+  const cssRotation = new Matrix4();
+  let lastFrame = performance.now();
   let scale = 1, depthScale = 1, bgScale = 1, fxScale = 1;
   const applyLayers = () => {
     for (const [name, { el, z }] of layers) {
@@ -31569,49 +31580,25 @@ function fallback3D(error) {
     }
   };
   applyLayers();
-  stage.addEventListener("pointermove", (e) => {
-    const r = stage.getBoundingClientRect();
-    tx = Math.max(-0.5, Math.min(0.5, ((e.clientY - r.top) / r.height - 0.5) * 0.9));
-    ty = Math.max(-0.5, Math.min(0.5, ((e.clientX - r.left) / r.width - 0.5) * 1.1));
-    lastMove = performance.now();
-    const c = card.getBoundingClientRect();
-    front.style.setProperty("--mx", Math.round((e.clientX - c.left) / c.width * 100) + "%");
-    front.style.setProperty("--my", Math.round((e.clientY - c.top) / c.height * 100) + "%");
+  setupRotation(orientation, () => {
+    targetPose.copy(studyPose);
+    updateFace(studyPose);
   });
-  stage.addEventListener("pointerleave", () => {
-    lastMove = 0;
+  setAuto(!media.matches);
+  stage.addEventListener("pointermove", (e) => {
+    const bounds = stage.getBoundingClientRect();
+    front.style.setProperty("--mx", `${MathUtils.clamp((e.clientX - bounds.left) / bounds.width, 0, 1) * 100}%`);
+    front.style.setProperty("--my", `${MathUtils.clamp((e.clientY - bounds.top) / bounds.height, 0, 1) * 100}%`);
   });
   const frame = (now) => {
-    if (sway && now - lastMove > 1500) {
-      const t = now / 1e3;
-      tx = Math.sin(t * 0.7) * 0.07 + 0.05;
-      ty = Math.sin(t * 0.55) * 0.11 - 0.18;
-    }
-    curX += (tx - curX) * 0.08;
-    curY += (ty - curY) * 0.08;
-    curFlip += (flipTarget - curFlip) * 0.12;
-    flipper.style.transform = `rotateX(${curX.toFixed(4)}rad) rotateY(${curY.toFixed(4)}rad) scale(${scale})`;
-    card.style.transform = `rotateY(${curFlip.toFixed(4)}rad)`;
+    advancePose(orientation, Math.min((now - lastFrame) / 1e3, 0.06));
+    lastFrame = now;
+    cssOrientation.set(-orientation.x, orientation.y, -orientation.z, orientation.w);
+    cssRotation.makeRotationFromQuaternion(cssOrientation);
+    flipper.style.transform = `matrix3d(${cssRotation.elements.join(",")}) scale(${scale})`;
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
-  const setFlip = (value) => {
-    flipped = value;
-    flipTarget = flipped ? Math.PI : 0;
-    faceLabels();
-  };
-  const setAutoUI = (value) => {
-    sway = value;
-    const b = $("auto");
-    if (!b) return;
-    b.setAttribute("aria-pressed", String(value));
-    b.setAttribute("aria-label", value ? "\u6682\u505C\u65CB\u8F6C" : "\u81EA\u52A8\u65CB\u8F6C");
-    b.title = value ? "\u6682\u505C\u65CB\u8F6C" : "\u81EA\u52A8\u65CB\u8F6C";
-    const icon = document.createElement("i");
-    icon.setAttribute("data-lucide", value ? "pause" : "play");
-    b.replaceChildren(icon);
-    refreshIcons();
-  };
   const fallbackFinish = (value) => {
     front.classList.remove("finish-gold", "finish-silver", "finish-pearl", "finish-original");
     front.classList.add("finish-" + value);
@@ -31622,9 +31609,7 @@ function fallback3D(error) {
   $("info").disabled = false;
   $("info").onclick = () => $("about").showModal();
   $("front").disabled = false;
-  $("front").onclick = () => setFlip(false);
   $("back").disabled = false;
-  $("back").onclick = () => setFlip(true);
   const depthToggleFallback = $("depth-toggle");
   if (depthToggleFallback) depthToggleFallback.onclick = () => toggleSettings();
   const bindRange = (id, output, fn, decimals = 2) => {
@@ -31675,19 +31660,32 @@ function fallback3D(error) {
 function resize() {
   if (!renderer) return;
   const width = stage.clientWidth, height = stage.clientHeight;
-  const aspect2 = width / height;
-  const verticalMargin = embedded ? 0.55 : 0.625;
-  const horizontalMargin = embedded ? 0.53 : 0.56;
-  const halfHeight = Math.max(cardSize.y * verticalMargin, cardSize.x * horizontalMargin / aspect2) / zoom;
-  camera.left = -halfHeight * aspect2;
-  camera.right = halfHeight * aspect2;
+  if (!width || !height) return;
+  stageAspect = width / height;
+  frameCard(stageAspect, zoom, embedded ? 0.53 : 0.56, embedded ? 0.55 : 0.625);
+  renderer.setSize(width, height, false);
+}
+function frameCard(aspect2, magnification, horizontalMargin, verticalMargin) {
+  const { x, y, z } = cardSize;
+  const matrix = root.matrix.elements;
+  const projectedWidth = Math.abs(matrix[0]) * x + Math.abs(matrix[4]) * y + Math.abs(matrix[8]) * z;
+  const projectedHeight = Math.abs(matrix[1]) * x + Math.abs(matrix[5]) * y + Math.abs(matrix[9]) * z;
+  const halfHeight = Math.max(
+    Math.max(y * verticalMargin, x * horizontalMargin / aspect2) / magnification,
+    projectedHeight * 0.51,
+    projectedWidth * 0.51 / aspect2
+  );
+  const halfWidth = halfHeight * aspect2;
+  if (camera.top === halfHeight && camera.right === halfWidth) return;
+  camera.left = -halfWidth;
+  camera.right = halfWidth;
   camera.top = halfHeight;
   camera.bottom = -halfHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(width, height, false);
 }
 function setAuto(value) {
   auto = value;
+  if (auto) updateFace(studyPose);
   const button = $("auto");
   if (!button) return;
   button.setAttribute("aria-pressed", String(auto));
@@ -31718,12 +31716,125 @@ function faceLabels() {
   $("back").setAttribute("aria-pressed", String(flipped));
   $("view-label").textContent = flipped ? "02 / BACK" : "01 / FRONT";
 }
-function flip(value = !flipped) {
-  flipped = value;
-  setAuto(false);
-  targetY = flipped ? Math.PI : 0;
-  targetX = 0;
+function updateFace(pose) {
+  const facing = 1 - 2 * (pose.x * pose.x + pose.y * pose.y);
+  if (Math.abs(facing) < 1e-4 || flipped === facing < 0) return;
+  flipped = facing < 0;
   faceLabels();
+}
+function flip(value = !flipped) {
+  setAuto(false);
+  if (value) targetPose.copy(backPose);
+  else targetPose.identity();
+  updateFace(targetPose);
+}
+function turnCard(x, y) {
+  if (!freeRotation) {
+    relativePose.copy(targetPose);
+    if (flipped) relativePose.multiply(backPose);
+    limitedAngles.setFromQuaternion(relativePose);
+    limitedAngles.x = MathUtils.clamp(limitedAngles.x + y, -0.36, 0.36);
+    limitedAngles.y = MathUtils.clamp(limitedAngles.y + x, -0.65, 0.65);
+    limitedAngles.z = 0;
+    targetPose.setFromEuler(limitedAngles);
+    if (flipped) targetPose.multiply(backPose);
+    return;
+  }
+  const angle = Math.hypot(x, y);
+  if (angle === 0) return;
+  turnAxis.set(y / angle, x / angle, 0);
+  targetPose.premultiply(turnDelta.setFromAxisAngle(turnAxis, angle)).normalize();
+  updateFace(targetPose);
+}
+function advancePose(orientation, dt) {
+  if (!media.matches || auto) elapsed += dt;
+  if (auto) {
+    idleAngles.set(Math.sin(elapsed * 0.53) * 0.055 - 0.018, Math.sin(elapsed * 0.42) * 0.23 - 0.055, 0);
+    targetPose.setFromEuler(idleAngles);
+  }
+  orientation.slerp(targetPose, media.matches ? 1 : 1 - Math.exp(-dt * 8));
+}
+var arrowTurns = /* @__PURE__ */ new Map([
+  ["ArrowLeft", [-0.08, 0]],
+  ["ArrowRight", [0.08, 0]],
+  ["ArrowUp", [0, -0.06]],
+  ["ArrowDown", [0, 0.06]]
+]);
+function setupRotation(orientation, resetView) {
+  const toggle = $("free-rotation");
+  const syncRotationMode = () => {
+    toggle.setAttribute("aria-checked", String(freeRotation));
+    stage.classList.toggle("free-rotation", freeRotation);
+  };
+  try {
+    freeRotation = sessionStorage.getItem(rotationPreference) === "on";
+  } catch {
+  }
+  syncRotationMode();
+  toggle.disabled = false;
+  toggle.onclick = () => {
+    freeRotation = !freeRotation;
+    syncRotationMode();
+    if (!freeRotation) flip(flipped);
+    try {
+      if (freeRotation) sessionStorage.setItem(rotationPreference, "on");
+      else sessionStorage.removeItem(rotationPreference);
+    } catch {
+    }
+  };
+  let pointerId = null;
+  let lastX = 0, lastY = 0;
+  stage.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || pointerId !== null) return;
+    pointerId = event.pointerId;
+    lastX = event.clientX;
+    lastY = event.clientY;
+    setAuto(false);
+    if (freeRotation) {
+      targetPose.copy(orientation);
+      updateFace(targetPose);
+    }
+    stage.setPointerCapture(pointerId);
+    stage.classList.add("dragging");
+    stage.focus({ preventScroll: true });
+  });
+  stage.addEventListener("pointermove", (event) => {
+    if (event.pointerId !== pointerId) return;
+    const verticalSpeed = freeRotation ? 6e-3 : 4e-3;
+    turnCard((event.clientX - lastX) * 6e-3, (event.clientY - lastY) * verticalSpeed);
+    if (freeRotation) orientation.copy(targetPose);
+    lastX = event.clientX;
+    lastY = event.clientY;
+  });
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    stage.addEventListener(type, (event) => {
+      if (event.pointerId !== pointerId) return;
+      pointerId = null;
+      stage.classList.remove("dragging");
+    });
+  }
+  stage.addEventListener("keydown", (event) => {
+    const arrow = arrowTurns.get(event.key);
+    const key = event.key.toLowerCase();
+    if (!arrow && ![" ", "f", "r"].includes(key)) return;
+    event.preventDefault();
+    if (arrow) {
+      setAuto(false);
+      turnCard(...arrow);
+    } else if (key === " ") {
+      setAuto(!auto);
+    } else if (key === "f") {
+      flip();
+    } else {
+      setAuto(false);
+      resetView();
+    }
+  });
+  $("front").onclick = () => flip(false);
+  $("back").onclick = () => flip(true);
+  media.addEventListener("change", () => {
+    if (media.matches) setAuto(false);
+  });
 }
 var RELIEF_STEP = 0.22;
 function layoutRelief() {
@@ -31751,12 +31862,10 @@ function updateInput(id, name) {
   $(id + "-value").value = id === "foil" ? Math.round(input.value * 100) + "%" : Number(input.value).toFixed(2);
 }
 function reset() {
-  targetX = -0.035;
-  targetY = -0.15;
+  targetPose.copy(studyPose);
   zoom = 1;
-  flipped = false;
   setAuto(false);
-  faceLabels();
+  updateFace(studyPose);
   const p = config.parameters || {};
   const defaults = {
     foil: p.foil ?? 0.52,
@@ -31790,37 +31899,6 @@ function setupControls() {
     updateInput(id, name);
     $(id).addEventListener("input", () => updateInput(id, name));
   });
-  stage.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
-    dragging = true;
-    setAuto(false);
-    lastPointer = { x: e.clientX, y: e.clientY };
-    stage.setPointerCapture(e.pointerId);
-    stage.classList.add("dragging");
-    stage.focus({ preventScroll: true });
-  });
-  stage.addEventListener("pointermove", (e) => {
-    if (!dragging) return;
-    const base = flipped ? Math.PI : 0;
-    targetY = MathUtils.clamp(
-      targetY + (e.clientX - lastPointer.x) * 6e-3,
-      base - 0.65,
-      base + 0.65
-    );
-    targetX = MathUtils.clamp(
-      targetX + (e.clientY - lastPointer.y) * 4e-3,
-      -0.36,
-      0.36
-    );
-    lastPointer = { x: e.clientX, y: e.clientY };
-  });
-  const release = () => {
-    dragging = false;
-    stage.classList.remove("dragging");
-  };
-  ["pointerup", "pointercancel", "lostpointercapture"].forEach(
-    (type) => stage.addEventListener(type, release)
-  );
   stage.addEventListener(
     "wheel",
     (e) => {
@@ -31830,43 +31908,6 @@ function setupControls() {
     },
     { passive: false }
   );
-  stage.addEventListener("keydown", (e) => {
-    if (![
-      "ArrowLeft",
-      "ArrowRight",
-      "ArrowUp",
-      "ArrowDown",
-      "f",
-      "F",
-      "r",
-      "R",
-      " "
-    ].includes(e.key))
-      return;
-    e.preventDefault();
-    if (e.key === " ") {
-      setAuto(!auto);
-      return;
-    }
-    if (e.key.toLowerCase() === "f") {
-      flip();
-      return;
-    }
-    if (e.key.toLowerCase() === "r") {
-      reset();
-      return;
-    }
-    setAuto(false);
-    const base = flipped ? Math.PI : 0;
-    if (e.key === "ArrowLeft") targetY -= 0.08;
-    if (e.key === "ArrowRight") targetY += 0.08;
-    if (e.key === "ArrowUp") targetX -= 0.06;
-    if (e.key === "ArrowDown") targetX += 0.06;
-    targetY = MathUtils.clamp(targetY, base - 0.65, base + 0.65);
-    targetX = MathUtils.clamp(targetX, -0.36, 0.36);
-  });
-  $("front").onclick = () => flip(false);
-  $("back").onclick = () => flip(true);
   const depthToggle = $("depth-toggle");
   if (depthToggle) depthToggle.onclick = () => toggleSettings();
   document.querySelectorAll("[data-finish]").forEach((b) => b.onclick = () => setFinish(b.dataset.finish));
@@ -31880,9 +31921,6 @@ function setupControls() {
     }
   };
   $("save").onclick = saveCard;
-  media.addEventListener("change", () => {
-    if (media.matches) setAuto(false);
-  });
   renderer.domElement.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
     renderer.setAnimationLoop(null);
@@ -31903,19 +31941,13 @@ function saveCard() {
     };
     renderer.setPixelRatio(1);
     const [width, height] = cardSize.x >= cardSize.y ? [1800, 1125] : [1400, 1800];
-    const captureAspect = width / height;
     renderer.setSize(width, height, false);
-    const captureHeight = Math.max(cardSize.y * 0.625, cardSize.x * 0.56 / captureAspect);
-    camera.left = -captureHeight * captureAspect;
-    camera.right = captureHeight * captureAspect;
-    camera.top = captureHeight;
-    camera.bottom = -captureHeight;
-    camera.updateProjectionMatrix();
+    frameCard(width / height, 1, 0.56, 0.625);
     try {
       if (embedded) renderer.setClearColor(config.appearance?.background || "#fafafa");
       renderer.render(scene, camera);
       const link = document.createElement("a");
-      link.download = (config.title || "art-card") + "-" + (flipped ? "back" : "front") + ".png";
+      link.download = (config.title || "art-card") + "-" + (uniforms.uView.value.z < 0 ? "back" : "front") + ".png";
       link.href = renderer.domElement.toDataURL("image/png");
       link.click();
       notice("\u5361\u7247\u56FE\u7247\u5DF2\u4FDD\u5B58", "success");
@@ -31936,18 +31968,12 @@ function animate(now) {
   const dt = Math.min((now - lastTime) / 1e3, 0.06) || 0;
   lastTime = now;
   if (document.hidden) return;
-  if (!media.matches || auto) elapsed += dt;
-  if (auto) {
-    targetY = Math.sin(elapsed * 0.42) * 0.23 - 0.055;
-    targetX = Math.sin(elapsed * 0.53) * 0.055 - 0.018;
-  }
-  const ease = media.matches ? 1 : 1 - Math.exp(-dt * 8);
-  root.rotation.x += (targetX - root.rotation.x) * ease;
-  root.rotation.y += (targetY - root.rotation.y) * ease;
+  advancePose(root.quaternion, dt);
   root.updateMatrixWorld(true);
+  frameCard(stageAspect, zoom, embedded ? 0.53 : 0.56, embedded ? 0.55 : 0.625);
   uniforms.uView.value.copy(camera.position).applyMatrix4(inverse.copy(root.matrixWorld).invert()).normalize();
   uniforms.uTime.value = media.matches && !auto ? 0 : elapsed;
-  shadow.scale.x = 1 - Math.abs(Math.sin(root.rotation.y)) * 0.14;
+  shadow.scale.x = 1 - Math.abs(uniforms.uView.value.x) * 0.14;
   renderer.render(scene, camera);
 }
 var fail = (message) => {
@@ -31972,9 +31998,10 @@ if (embedded) {
   document.querySelector(".artwork-bar").append(document.querySelector(".header-actions"));
   window.addEventListener("message", (event) => {
     if (event.origin !== location.origin || event.source !== window.parent) return;
-    const { type, height } = event.data ?? {};
+    const { type, height, fit } = event.data ?? {};
     if (type === "ruic:viewport" && Number.isFinite(height) && height > 0 && height <= 8e3) {
       document.documentElement.style.setProperty("--host-height", `${height}px`);
+      document.documentElement.toggleAttribute("data-fit-viewer", fit === true);
     }
   });
   new ResizeObserver(() => {

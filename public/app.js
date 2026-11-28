@@ -335,7 +335,9 @@ clearSearch.addEventListener('click', () => {
 });
 $('#sort').addEventListener('change', renderCatalog);
 function syncViewerViewport() {
-  frame?.contentWindow?.postMessage({ type: 'ruic:viewport', height: window.innerHeight }, window.location.origin);
+  if (!frame) return;
+  const fit = getComputedStyle(frame).getPropertyValue('--fit-viewer').trim() === '1';
+  frame.contentWindow?.postMessage({ type: 'ruic:viewport', height: window.innerHeight, fit }, window.location.origin);
 }
 window.addEventListener('resize', syncViewerViewport);
 window.addEventListener('resize', () => {
@@ -345,7 +347,7 @@ window.addEventListener('message', (event) => {
   if (!frame || event.origin !== window.location.origin || event.source !== frame.contentWindow) return;
   const { type, height } = event.data ?? {};
   if (type === 'ruic:viewer-height' && Number.isFinite(height) && height > 0 && height <= 5000) {
-    frame.style.height = `${Math.ceil(height)}px`;
+    frame.style.setProperty('--viewer-height', `${Math.ceil(height)}px`);
   }
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) syncLibrary(); });

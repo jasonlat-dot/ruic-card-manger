@@ -55,7 +55,7 @@
           id="stage"
           tabindex="0"
           role="group"
-          aria-label="可旋转的全息卡片"
+          aria-label="可拖动旋转的全息卡片"
         >
           <div id="loading" class="loading" role="status">
             <span class="loading-line"></span><span>正在载入卡片</span>
@@ -94,9 +94,16 @@
           </div>
           <p id="description">光与影，彼此相依。</p>
         </div>
-        <div class="face-picker" role="group" aria-label="卡片朝向">
-          <button id="front" aria-pressed="true" disabled>正面</button
-          ><button id="back" aria-pressed="false" disabled>背面</button>
+        <div class="orientation-controls">
+          <div class="face-picker" role="group" aria-label="卡片朝向">
+            <button id="front" aria-pressed="true" disabled>正面</button
+            ><button id="back" aria-pressed="false" disabled>背面</button>
+          </div>
+          <button class="rotation-toggle" id="free-rotation" type="button" role="switch" aria-checked="false"
+            aria-label="360° 旋转" data-tip="开启后可拖动卡片自由旋转" disabled>
+            <span class="rotation-track" aria-hidden="true"></span>
+            <span>360°<span class="rotation-label"> 旋转</span></span>
+          </button>
         </div>
         <div class="finish-cluster">
           <button
