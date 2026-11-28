@@ -24,9 +24,14 @@ Windows 上双击 `start.cmd`，或在本项目目录运行 `node server.mjs`。
 
 Blender 源工程留在本地，卡库部署只需导出的 `card-config.json`、GLB、贴图与可选封面。浏览器会下载这些网页素材，请按可公开分发的素材处理。`.gitignore` 已排除未跟踪的 `.blend` 和 Blender 编号备份文件。
 
-## 打赏与 QQ 群
+## 支持我，加入我的 QQ 群
 
-将准备公开的二维码图片放入 `public/community/`。`wechat.png` 对应微信收款，`alipay.png` 对应支付宝收款，也可用 `support.png` 放一张通用收款码。QQ 群二维码命名为 `qq.png`。图片也支持小写的 `.jpg`、`.jpeg`、`.webp` 和 `.avif` 扩展名。刷新首页后，只显示有对应图片的入口，发布时把图片随项目一起提交。
+如果你喜欢我做的闪卡，欢迎用微信扫码请我喝杯咖啡。也欢迎加入我的 QQ 群「柒夏AI交流群」，一起交流 AI 创作、分享作品。
+
+| 微信打赏 | 加入我的 QQ 群 |
+| :---: | :---: |
+| <a href="public/community/wechat.jpg"><img src="public/community/wechat.jpg" width="248" alt="我的微信打赏二维码"></a> | <a href="public/community/qq.jpg"><img src="public/community/qq.jpg" width="190" alt="我的 QQ 群二维码"></a> |
+| 用微信扫一扫 | 用手机 QQ 扫一扫，群号 `1138069220` |
 
 ## 开发
 
