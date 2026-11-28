@@ -224,7 +224,7 @@ async function syncLibrary(refreshRequested = false) {
   const refresh = $('#refresh');
   refresh.disabled = true;
   try {
-    const response = await fetch('/api/cards', { cache: 'no-store' });
+    const response = await fetch('/api/cards.json', { cache: 'no-store' });
     if (!response.ok) throw new Error();
     const next = await response.json();
     const signature = JSON.stringify(next.cards);
@@ -268,7 +268,7 @@ function showCommunity(title, instructions, codes) {
 
 async function loadCommunity() {
   try {
-    const response = await fetch('/api/community');
+    const response = await fetch('/api/community.json');
     if (!response.ok) return;
     const { support, qq } = await response.json();
     supportButton.hidden = !support.length;

@@ -12,17 +12,27 @@ Windows 上双击 `start.cmd`，或在本项目目录运行 `node server.mjs`。
 
 1. 本地用 RuiC 做好卡片并导出 `web/`。
 2. 把 `web/card-config.json` 和 `web/assets/` 复制到 `cards/<分类名>/<卡片名>/`。例如 `cards/鸣潮/长离/` 会自动出现在「鸣潮」分类下。直接放在 `cards/<卡片名>/` 的卡片属于「未分类」，现有 `/view/xinyuehu/` 链接仍可使用。修改现有卡时，用新版配置和贴图替换相应文件。
-3. 本地点击 **刷新** 检查新卡。把文件改动提交到 Git，推送后由部署平台发布。下架时移出对应文件夹并提交。
+3. 本地点击 **刷新** 检查新卡。把改动提交并推送到 `main`，已连接仓库的 Cloudflare Pages 会自动构建并发布。下架时移出对应文件夹并推送。
 
 卡库读取 `card-config.json` 中的素材路径。`model`、`subject`、`background` 和 `text` 必填，线稿、特效、背图和封面可选。可以把渲染好的封面放在 `assets/cover.webp` 或 `assets/cover.png`，卡库也会识别完整工程里的 `renders/front.png`。缺少独立封面时会用现有图层合成缩略图。
 
 首页自动加载第一张卡，侧栏最多显示 10 张快捷卡片。点击「全部卡片」可多选分类，按卡名、副标题、分类、编号和材质搜索，从网格选中后回到同一页预览。画面比例、景深和光泽可通过滑条调节。可用 `/?card=鸣潮%2F长离` 直达指定卡片，链接可直接从选中后的地址栏复制。网页交互只影响当前预览，服务只接受 `GET` 和 `HEAD`。
 
-## 云端部署
+## 部署到 Cloudflare Pages
 
-在支持 Node.js Web 服务的部署平台连接本项目的 Git 仓库，启动命令设为 `npm start`，环境变量设为 `HOST=0.0.0.0`。服务读取平台提供的 `PORT`，本地缺省端口为 `4175`。部署内容包含 `public/`、`viewer/` 和 `cards/`。`viewer/app.bundle.js` 已打包，启动时可以直接使用。
+在 Cloudflare 控制台打开 **Workers & Pages**，选择创建 **Pages** 项目，再导入 GitHub 仓库 `jasonlat-dot/ruic-card-manger`。
 
-Blender 源工程留在本地，卡库部署只需导出的 `card-config.json`、GLB、贴图与可选封面。浏览器会下载这些网页素材，请按可公开分发的素材处理。`.gitignore` 已排除未跟踪的 `.blend` 和 Blender 编号备份文件。
+| 设置 | 值 |
+| --- | --- |
+| 生产分支 | `main` |
+| 框架预设 | `None` |
+| 根目录 | 留空，使用仓库根目录 |
+| 构建命令 | `npm run build` |
+| 构建输出目录 | `dist` |
+
+保存并首次部署后，Cloudflare 会分配一个 `pages.dev` 地址。以后推送到 `main` 即可自动发布。本地也可运行 `npm run build` 检查产物，用 `npx wrangler pages dev dist` 预览与 Pages 一致的静态路由。线上由 Pages 直接提供网页、卡库 JSON 和卡片素材，本地仍可通过 `npm start` 预览原始卡库。[Cloudflare Pages 的 GitHub 接入说明](https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/)
+
+Blender 源工程留在本地。构建只导出卡片所用的配置、GLB、贴图和可选封面，以及站点页面和二维码。浏览器会下载这些网页素材，请按可公开分发的素材处理。`.gitignore` 已排除未跟踪的 `.blend`、Blender 备份和 `dist/`。
 
 ## 支持我，加入我的 QQ 群
 

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
+    "build": "node build.mjs",
     "build:viewer": "esbuild viewer/app.js --bundle --format=esm --target=es2020 --outfile=viewer/app.bundle.js"
   },
   "engines": { "node": ">=20" },

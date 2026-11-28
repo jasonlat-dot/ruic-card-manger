@@ -1,4 +1,7 @@
 node_modules/
+/dist/
+/.dist-*/
+/.wrangler/
 *.log
 *.[bB][lL][eE][nN][dD]
 *.[bB][lL][eE][nN][dD][0-9]*
